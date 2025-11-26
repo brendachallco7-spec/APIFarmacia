@@ -1,4 +1,5 @@
-﻿using FarmaciaAPI.Models;
+﻿using ApiFarmacia.Dto;
+using APIFarmacia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,49 +8,106 @@ using Microsoft.EntityFrameworkCore;
 public class ProveedorController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    public ProveedorController(ApplicationDbContext context) => _context = context;
 
-    public ProveedorController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
-
+    // ===============================
+    // GET: api/proveedor
+    // ===============================
     [HttpGet]
-    public async Task<IActionResult> Get()
+    public async Task<IActionResult> GetProveedores()
     {
-        return Ok(await _context.Proveedores.ToListAsync());
+        var proveedores = await _context.Proveedores
+            .Select(p => new
+            {
+                p.Id,
+                p.Razon_Social,
+                p.Nit,
+                p.Telefono,
+                p.Correo
+            })
+            .ToListAsync();
+        return Ok(proveedores);
     }
 
+    // ===============================
+    // GET: api/proveedor/5
+    // ===============================
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetProveedor(int id)
+    {
+        var proveedor = await _context.Proveedores
+            .Where(p => p.Id == id)
+            .Select(p => new
+            {
+                p.Id,
+                p.Razon_Social,
+                p.Nit,
+                p.Telefono,
+                p.Correo
+            })
+            .FirstOrDefaultAsync();
+
+        if (proveedor == null)
+            return NotFound(new { message = "Proveedor no encontrado." });
+
+        return Ok(proveedor);
+    }
+
+    // ===============================
+    // POST: api/proveedor
+    // ===============================
     [HttpPost]
-    public async Task<IActionResult> Post([FromBody] Proveedor p)
+    public async Task<IActionResult> CreateProveedor([FromBody] ProveedorCreaDTO dto)
     {
-        _context.Proveedores.Add(p);
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var proveedor = new Proveedor
+        {
+            Razon_Social = dto.RazonSocial,
+            Nit = dto.Nit,
+            Telefono = dto.Telefono,
+            Correo = dto.Correo
+        };
+
+        _context.Proveedores.Add(proveedor);
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Proveedor creado." });
+
+        return Ok(new { message = "Proveedor creado correctamente." });
     }
 
+    // ===============================
+    // PUT: api/proveedor/5
+    // ===============================
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, [FromBody] Proveedor p)
+    public async Task<IActionResult> UpdateProveedor(int id, [FromBody] ProveedorCreaDTO dto)
     {
-        var db = await _context.Proveedores.FindAsync(id);
-        if (db == null) return NotFound();
+        var proveedor = await _context.Proveedores.FindAsync(id);
+        if (proveedor == null)
+            return NotFound(new { message = "Proveedor no encontrado." });
 
-        db.Razon_Social = p.Razon_Social;
-        db.Nit = p.Nit;
-        db.Telefono = p.Telefono;
-        db.Correo = p.Correo;
+        proveedor.Razon_Social = dto.RazonSocial;
+        proveedor.Nit = dto.Nit;
+        proveedor.Telefono = dto.Telefono;
+        proveedor.Correo = dto.Correo;
 
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Proveedor actualizado." });
+        return Ok(new { message = "Proveedor actualizado correctamente." });
     }
 
+    // ===============================
+    // DELETE: api/proveedor/5
+    // ===============================
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> DeleteProveedor(int id)
     {
-        var db = await _context.Proveedores.FindAsync(id);
-        if (db == null) return NotFound();
+        var proveedor = await _context.Proveedores.FindAsync(id);
+        if (proveedor == null)
+            return NotFound(new { message = "Proveedor no encontrado." });
 
-        _context.Proveedores.Remove(db);
+        _context.Proveedores.Remove(proveedor); // Eliminación física
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Proveedor eliminado." });
+
+        return Ok(new { message = "Proveedor eliminado correctamente." });
     }
 }

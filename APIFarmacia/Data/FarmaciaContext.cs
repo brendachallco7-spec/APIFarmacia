@@ -1,4 +1,4 @@
-﻿using FarmaciaAPI.Models;
+﻿using APIFarmacia.Models;
 using Microsoft.EntityFrameworkCore;
 
 public class ApplicationDbContext : DbContext

@@ -2,7 +2,7 @@
 
 namespace ApiFarmacia.Dto
 {
-    public class PersonaCreateDTO
+    public class PersonaCreaDTO
     {
         [Required]
         [StringLength(100)]
@@ -26,5 +26,7 @@ namespace ApiFarmacia.Dto
 
         [Required]
         public int Rol_Id { get; set; }
+
+        public bool Activo { get; set; } = true;
     }
 }

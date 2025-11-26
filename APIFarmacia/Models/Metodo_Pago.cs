@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace FarmaciaAPI.Models
+namespace APIFarmacia.Models
 {
     public class Metodo_Pago
     {

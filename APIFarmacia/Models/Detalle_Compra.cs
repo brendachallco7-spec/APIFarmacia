@@ -1,4 +1,4 @@
-﻿namespace FarmaciaAPI.Models
+﻿namespace APIFarmacia.Models
 {
     public class Detalle_Compra
     {

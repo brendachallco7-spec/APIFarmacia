@@ -9,5 +9,7 @@ namespace ApiFarmacia.Dto
         public string Apellidos { get; set; }
         public string Correo { get; set; }
         public string Rol { get; set; }
+
+        public bool Activo { get; set; }
     }
 }

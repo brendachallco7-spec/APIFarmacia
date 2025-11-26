@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace FarmaciaAPI.Models
+namespace APIFarmacia.Models
 {
     public class Alerta
     {
