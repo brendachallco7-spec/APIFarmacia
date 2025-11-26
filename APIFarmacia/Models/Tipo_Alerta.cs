@@ -1,13 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace FarmaciaAPI.Models
+namespace APIFarmacia.Models
 {
+    [Table("Tipo_Alerta")]
     public class Tipo_Alerta
     {
         public int Id { get; set; }
         public string Nombre { get; set; }
         public string Prioridad { get; set; }
-
-        public ICollection<Alerta> Alertas { get; set; }
     }
 }

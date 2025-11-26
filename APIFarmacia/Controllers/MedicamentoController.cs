@@ -1,6 +1,7 @@
-﻿using FarmaciaAPI.Models;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using APIFarmacia.Models;
+using ApiFarmacia.Dto;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -14,87 +15,79 @@ public class MedicamentoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get()
+    public async Task<IActionResult> GetMedicamentos()
     {
-        return Ok(await _context.Medicamentos
-            .Include(x => x.Laboratorio)
-            .Include(x => x.Categoria)
-            .Include(x => x.Presentacion)
-            .ToListAsync());
+        var lista = await _context.Medicamentos.ToListAsync();
+        return Ok(lista);
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(int id)
+    public async Task<IActionResult> GetMedicamento(int id)
     {
-        var med = await _context.Medicamentos
-            .Include(x => x.Laboratorio)
-            .Include(x => x.Categoria)
-            .Include(x => x.Presentacion)
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if (med == null) return NotFound();
-
+        var med = await _context.Medicamentos.FindAsync(id);
+        if (med == null) return NotFound(new { message = "Medicamento no encontrado." });
         return Ok(med);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Post([FromBody] Medicamento m)
+    public async Task<IActionResult> CreateMedicamento([FromBody] MedicamentoCreaDTO dto)
     {
-        _context.Medicamentos.Add(m);
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var med = new Medicamento
+        {
+            Nombre_Comercial = dto.Nombre_Comercial,
+            Nombre_Generico = dto.Nombre_Generico,
+            Codigo_Barras = dto.Codigo_Barras,
+            Descripcion = dto.Descripcion,
+            Stock_Actual = dto.Stock_Actual,
+            Stock_Minimo = dto.Stock_Minimo,
+            Fecha_Vencimiento = dto.Fecha_Vencimiento,
+            Precio_Lista = dto.Precio_Lista,
+            Requiere_Receta = dto.Requiere_Receta,
+            Laboratorio_Id = dto.Laboratorio_Id,
+            Categoria_Id = dto.Categoria_Id,
+            Presentacion_Id = dto.Presentacion_Id
+        };
+
+        _context.Medicamentos.Add(med);
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Medicamento creado." });
+        return Ok(new { message = "Medicamento creado correctamente.", id = med.Id });
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, [FromBody] Medicamento m)
+    public async Task<IActionResult> UpdateMedicamento(int id, [FromBody] MedicamentoCreaDTO dto)
     {
-        var db = await _context.Medicamentos.FindAsync(id);
-        if (db == null) return NotFound();
+        var med = await _context.Medicamentos.FindAsync(id);
+        if (med == null) return NotFound();
 
-        db.Nombre_Comercial = m.Nombre_Comercial;
-        db.Nombre_Generico = m.Nombre_Generico;
-        db.Codigo_Barras = m.Codigo_Barras;
-        db.Descripcion = m.Descripcion;
-        db.Stock_Actual = m.Stock_Actual;
-        db.Stock_Minimo = m.Stock_Minimo;
-        db.Fecha_Vencimiento = m.Fecha_Vencimiento;
-        db.Precio_Lista = m.Precio_Lista;
-        db.Requiere_Receta = m.Requiere_Receta;
-        db.Laboratorio_Id = m.Laboratorio_Id;
-        db.Categoria_Id = m.Categoria_Id;
-        db.Presentacion_Id = m.Presentacion_Id;
+        med.Nombre_Comercial = dto.Nombre_Comercial;
+        med.Nombre_Generico = dto.Nombre_Generico;
+        med.Codigo_Barras = dto.Codigo_Barras;
+        med.Descripcion = dto.Descripcion;
+        med.Stock_Actual = dto.Stock_Actual;
+        med.Stock_Minimo = dto.Stock_Minimo;
+        med.Fecha_Vencimiento = dto.Fecha_Vencimiento;
+        med.Precio_Lista = dto.Precio_Lista;
+        med.Requiere_Receta = dto.Requiere_Receta;
+        med.Laboratorio_Id = dto.Laboratorio_Id;
+        med.Categoria_Id = dto.Categoria_Id;
+        med.Presentacion_Id = dto.Presentacion_Id;
 
         await _context.SaveChangesAsync();
         return Ok(new { message = "Medicamento actualizado." });
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> DeleteMedicamento(int id)
     {
-        var db = await _context.Medicamentos.FindAsync(id);
-        if (db == null) return NotFound();
+        var med = await _context.Medicamentos.FindAsync(id);
+        if (med == null) return NotFound();
 
-        _context.Medicamentos.Remove(db);
+        _context.Medicamentos.Remove(med);
         await _context.SaveChangesAsync();
         return Ok(new { message = "Medicamento eliminado." });
-    }
-
-    // Búsqueda
-    [HttpGet("buscar/{texto}")]
-    public async Task<IActionResult> Buscar(string texto)
-    {
-        return Ok(await _context.Medicamentos
-            .Where(x => x.Nombre_Comercial.Contains(texto) || x.Nombre_Generico.Contains(texto))
-            .ToListAsync());
-    }
-
-    // Stock crítico
-    [HttpGet("stock/critico")]
-    public async Task<IActionResult> StockCritico()
-    {
-        return Ok(await _context.Medicamentos
-            .Where(x => x.Stock_Actual <= x.Stock_Minimo)
-            .ToListAsync());
     }
 }

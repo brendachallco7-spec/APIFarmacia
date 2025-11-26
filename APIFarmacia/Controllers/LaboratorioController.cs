@@ -1,4 +1,5 @@
-﻿using FarmaciaAPI.Models;
+﻿using ApiFarmacia.Dto;
+using APIFarmacia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,47 +8,17 @@ using Microsoft.EntityFrameworkCore;
 public class LaboratorioController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
-
-    public LaboratorioController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+    public LaboratorioController(ApplicationDbContext context) => _context = context;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        return Ok(await _context.Laboratorios.ToListAsync());
-    }
+    public async Task<IActionResult> GetLaboratorios() => Ok(await _context.Laboratorios.ToListAsync());
 
     [HttpPost]
-    public async Task<IActionResult> Post([FromBody] Laboratorio lab)
+    public async Task<IActionResult> CreateLaboratorio([FromBody] LaboratorioCreaDTO dto)
     {
+        var lab = new Laboratorio { Nombre = dto.Nombre, Pais_Origen = dto.PaisOrigen };
         _context.Laboratorios.Add(lab);
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Laboratorio creado." });
-    }
-
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, [FromBody] Laboratorio lab)
-    {
-        var db = await _context.Laboratorios.FindAsync(id);
-        if (db == null) return NotFound();
-
-        db.Nombre = lab.Nombre;
-        db.Pais_Origen = lab.Pais_Origen;
-
-        await _context.SaveChangesAsync();
-        return Ok(new { message = "Laboratorio actualizado." });
-    }
-
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var db = await _context.Laboratorios.FindAsync(id);
-        if (db == null) return NotFound();
-
-        _context.Laboratorios.Remove(db);
-        await _context.SaveChangesAsync();
-        return Ok(new { message = "Laboratorio eliminado." });
+        return Ok(new { message = "Laboratorio creado correctamente." });
     }
 }

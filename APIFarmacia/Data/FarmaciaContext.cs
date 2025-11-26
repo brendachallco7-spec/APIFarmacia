@@ -1,4 +1,4 @@
-﻿using FarmaciaAPI.Models;
+﻿using APIFarmacia.Models;
 using Microsoft.EntityFrameworkCore;
 
 public class ApplicationDbContext : DbContext
@@ -20,6 +20,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Venta> Ventas { get; set; }
     public DbSet<Detalle_Venta> DetallesVenta { get; set; }
     public DbSet<Metodo_Pago> MetodosPago { get; set; }
+    public DbSet<Tipo_Alerta> Tipo_Alertas { get; set; }
+    public DbSet<Alerta> Alertas { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +31,7 @@ public class ApplicationDbContext : DbContext
         // TABLAS PRINCIPALES
         // -------------------
         modelBuilder.Entity<Rol>().ToTable("Rol").HasKey(x => x.Id);
+        modelBuilder.Entity<Alerta>().ToTable("Alerta");
 
         modelBuilder.Entity<Persona>()
             .ToTable("Persona")

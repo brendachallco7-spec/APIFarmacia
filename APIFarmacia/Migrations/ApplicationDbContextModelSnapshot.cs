@@ -21,7 +21,7 @@ namespace APIFarmacia.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Alerta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Alerta", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -32,31 +32,25 @@ namespace APIFarmacia.Migrations
                     b.Property<DateTime>("Fecha_Generacion")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("MedicamentoId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Medicamento_Id")
                         .HasColumnType("int");
 
                     b.Property<bool>("Resuelto")
                         .HasColumnType("bit");
 
-                    b.Property<int>("TipoAlertaId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Tipo_Alerta_Id")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MedicamentoId");
+                    b.HasIndex("Medicamento_Id");
 
-                    b.HasIndex("TipoAlertaId");
+                    b.HasIndex("Tipo_Alerta_Id");
 
-                    b.ToTable("Alerta");
+                    b.ToTable("Alerta", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Categoria", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Categoria", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -73,7 +67,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Categoria", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Compra", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Compra", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -104,10 +98,10 @@ namespace APIFarmacia.Migrations
 
                     b.HasIndex("Usuario_Id");
 
-                    b.ToTable("Compras");
+                    b.ToTable("Compra");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Detalle_Compra", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Detalle_Compra", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -134,10 +128,10 @@ namespace APIFarmacia.Migrations
 
                     b.HasIndex("Medicamento_Id");
 
-                    b.ToTable("DetallesCompra");
+                    b.ToTable("Detalle_Compra");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Detalle_Venta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Detalle_Venta", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -168,10 +162,10 @@ namespace APIFarmacia.Migrations
 
                     b.HasIndex("Venta_Id");
 
-                    b.ToTable("DetallesVenta");
+                    b.ToTable("Detalle_Venta");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Laboratorio", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Laboratorio", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -192,7 +186,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Laboratorio", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Medicamento", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Medicamento", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -252,7 +246,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Medicamento", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Metodo_Pago", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Metodo_Pago", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -269,7 +263,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Metodo_Pago", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Persona", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Persona", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -310,7 +304,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Persona", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Presentacion", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Presentacion", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -327,7 +321,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Presentacion", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Proveedor", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Proveedor", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -356,7 +350,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Proveedor", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Rol", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Rol", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -373,7 +367,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Rol", (string)null);
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Tipo_Alerta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Tipo_Alerta", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -394,7 +388,7 @@ namespace APIFarmacia.Migrations
                     b.ToTable("Tipo_Alerta");
                 });
 
-            modelBuilder.Entity("Venta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Venta", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -404,6 +398,9 @@ namespace APIFarmacia.Migrations
 
                     b.Property<int?>("Cliente_Id")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha_Venta")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Metodo_Pago_Id")
                         .HasColumnType("int");
@@ -423,37 +420,37 @@ namespace APIFarmacia.Migrations
 
                     b.HasIndex("Usuario_Id");
 
-                    b.ToTable("Ventas");
+                    b.ToTable("Venta");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Alerta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Alerta", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Medicamento", "Medicamento")
+                    b.HasOne("APIFarmacia.Models.Medicamento", "Medicamento")
                         .WithMany("Alertas")
-                        .HasForeignKey("MedicamentoId")
+                        .HasForeignKey("Medicamento_Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Tipo_Alerta", "TipoAlerta")
-                        .WithMany("Alertas")
-                        .HasForeignKey("TipoAlertaId")
+                    b.HasOne("APIFarmacia.Models.Tipo_Alerta", "Tipo_Alerta")
+                        .WithMany()
+                        .HasForeignKey("Tipo_Alerta_Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Medicamento");
 
-                    b.Navigation("TipoAlerta");
+                    b.Navigation("Tipo_Alerta");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Compra", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Compra", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Proveedor", "Proveedor")
+                    b.HasOne("APIFarmacia.Models.Proveedor", "Proveedor")
                         .WithMany("Compras")
                         .HasForeignKey("Proveedor_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Persona", "Usuario")
+                    b.HasOne("APIFarmacia.Models.Persona", "Usuario")
                         .WithMany("ComprasRegistradas")
                         .HasForeignKey("Usuario_Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -464,15 +461,15 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Detalle_Compra", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Detalle_Compra", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Compra", "Compra")
+                    b.HasOne("APIFarmacia.Models.Compra", "Compra")
                         .WithMany("Detalles")
                         .HasForeignKey("Compra_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Medicamento", "Medicamento")
+                    b.HasOne("APIFarmacia.Models.Medicamento", "Medicamento")
                         .WithMany("Detalles_Compra")
                         .HasForeignKey("Medicamento_Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -483,15 +480,15 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Medicamento");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Detalle_Venta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Detalle_Venta", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Medicamento", "Medicamento")
+                    b.HasOne("APIFarmacia.Models.Medicamento", "Medicamento")
                         .WithMany("Detalles_Venta")
                         .HasForeignKey("Medicamento_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Venta", "Venta")
+                    b.HasOne("APIFarmacia.Models.Venta", "Venta")
                         .WithMany("Detalles")
                         .HasForeignKey("Venta_Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -502,21 +499,21 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Venta");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Medicamento", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Medicamento", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Categoria", "Categoria")
+                    b.HasOne("APIFarmacia.Models.Categoria", "Categoria")
                         .WithMany("Medicamentos")
                         .HasForeignKey("Categoria_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Laboratorio", "Laboratorio")
+                    b.HasOne("APIFarmacia.Models.Laboratorio", "Laboratorio")
                         .WithMany("Medicamentos")
                         .HasForeignKey("Laboratorio_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Presentacion", "Presentacion")
+                    b.HasOne("APIFarmacia.Models.Presentacion", "Presentacion")
                         .WithMany("Medicamentos")
                         .HasForeignKey("Presentacion_Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -529,9 +526,9 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Presentacion");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Persona", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Persona", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Rol", "Rol")
+                    b.HasOne("APIFarmacia.Models.Rol", "Rol")
                         .WithMany("Personas")
                         .HasForeignKey("Rol_Id")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -540,20 +537,20 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Rol");
                 });
 
-            modelBuilder.Entity("Venta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Venta", b =>
                 {
-                    b.HasOne("FarmaciaAPI.Models.Persona", "Cliente")
+                    b.HasOne("APIFarmacia.Models.Persona", "Cliente")
                         .WithMany("VentasComoCliente")
                         .HasForeignKey("Cliente_Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("FarmaciaAPI.Models.Metodo_Pago", "Metodo_Pago")
+                    b.HasOne("APIFarmacia.Models.Metodo_Pago", "Metodo_Pago")
                         .WithMany("Ventas")
                         .HasForeignKey("Metodo_Pago_Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FarmaciaAPI.Models.Persona", "Usuario")
+                    b.HasOne("APIFarmacia.Models.Persona", "Usuario")
                         .WithMany("VentasComoVendedor")
                         .HasForeignKey("Usuario_Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -566,22 +563,22 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Categoria", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Categoria", b =>
                 {
                     b.Navigation("Medicamentos");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Compra", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Compra", b =>
                 {
                     b.Navigation("Detalles");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Laboratorio", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Laboratorio", b =>
                 {
                     b.Navigation("Medicamentos");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Medicamento", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Medicamento", b =>
                 {
                     b.Navigation("Alertas");
 
@@ -590,12 +587,12 @@ namespace APIFarmacia.Migrations
                     b.Navigation("Detalles_Venta");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Metodo_Pago", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Metodo_Pago", b =>
                 {
                     b.Navigation("Ventas");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Persona", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Persona", b =>
                 {
                     b.Navigation("ComprasRegistradas");
 
@@ -604,27 +601,22 @@ namespace APIFarmacia.Migrations
                     b.Navigation("VentasComoVendedor");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Presentacion", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Presentacion", b =>
                 {
                     b.Navigation("Medicamentos");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Proveedor", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Proveedor", b =>
                 {
                     b.Navigation("Compras");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Rol", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Rol", b =>
                 {
                     b.Navigation("Personas");
                 });
 
-            modelBuilder.Entity("FarmaciaAPI.Models.Tipo_Alerta", b =>
-                {
-                    b.Navigation("Alertas");
-                });
-
-            modelBuilder.Entity("Venta", b =>
+            modelBuilder.Entity("APIFarmacia.Models.Venta", b =>
                 {
                     b.Navigation("Detalles");
                 });

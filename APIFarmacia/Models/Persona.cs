@@ -1,4 +1,4 @@
-﻿namespace FarmaciaAPI.Models
+﻿namespace APIFarmacia.Models
 {
     public class Persona
     {
@@ -19,9 +19,4 @@
         public ICollection<Venta> VentasComoCliente { get; set; } = new List<Venta>();
     }
 }
-namespace APIFarmacia.Models
-{
-    public class Persona
-    {
-    }
-}
+

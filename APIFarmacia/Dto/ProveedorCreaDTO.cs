@@ -2,7 +2,7 @@
 
 namespace ApiFarmacia.Dto
 {
-    public class ProveedorCreateDTO
+    public class ProveedorCreaDTO
     {
         [Required]
         [StringLength(150)]

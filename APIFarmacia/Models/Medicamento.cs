@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
-namespace FarmaciaAPI.Models
+namespace APIFarmacia.Models
 {
     public class Medicamento
     {
@@ -27,5 +28,6 @@ namespace FarmaciaAPI.Models
         public ICollection<Detalle_Compra> Detalles_Compra { get; set; }
         public ICollection<Detalle_Venta> Detalles_Venta { get; set; }
         public ICollection<Alerta> Alertas { get; set; }
+
     }
 }

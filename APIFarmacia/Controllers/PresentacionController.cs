@@ -1,4 +1,5 @@
-﻿using FarmaciaAPI.Models;
+﻿using ApiFarmacia.Dto;
+using APIFarmacia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,46 +8,17 @@ using Microsoft.EntityFrameworkCore;
 public class PresentacionController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
-
-    public PresentacionController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+    public PresentacionController(ApplicationDbContext context) => _context = context;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        return Ok(await _context.Presentaciones.ToListAsync());
-    }
+    public async Task<IActionResult> GetPresentaciones() => Ok(await _context.Presentaciones.ToListAsync());
 
     [HttpPost]
-    public async Task<IActionResult> Post([FromBody] Presentacion p)
+    public async Task<IActionResult> CreatePresentacion([FromBody] PresentacionCreaDTO dto)
     {
-        _context.Presentaciones.Add(p);
+        var pres = new Presentacion { Nombre = dto.Nombre };
+        _context.Presentaciones.Add(pres);
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Presentación creada." });
-    }
-
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, [FromBody] Presentacion p)
-    {
-        var db = await _context.Presentaciones.FindAsync(id);
-        if (db == null) return NotFound();
-
-        db.Nombre = p.Nombre;
-
-        await _context.SaveChangesAsync();
-        return Ok(new { message = "Presentación actualizada." });
-    }
-
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var db = await _context.Presentaciones.FindAsync(id);
-        if (db == null) return NotFound();
-
-        _context.Presentaciones.Remove(db);
-        await _context.SaveChangesAsync();
-        return Ok(new { message = "Presentación eliminada." });
+        return Ok(new { message = "Presentación creada correctamente." });
     }
 }
