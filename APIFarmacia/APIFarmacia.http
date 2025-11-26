@@ -1,0 +1,6 @@
+@APIFarmacia_HostAddress = http://localhost:5231
+
+GET {{APIFarmacia_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
