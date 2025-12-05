@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
 namespace APIFarmacia.Models
 {
+    [Table("Medicamento")]
     public class Medicamento
     {
         public int Id { get; set; }
@@ -21,13 +23,23 @@ namespace APIFarmacia.Models
         public int Categoria_Id { get; set; }
         public int Presentacion_Id { get; set; }
 
+        [ForeignKey(nameof(Laboratorio_Id))]
         public Laboratorio Laboratorio { get; set; }
+
+        [ForeignKey(nameof(Categoria_Id))]
         public Categoria Categoria { get; set; }
+
+        [ForeignKey(nameof(Presentacion_Id))]
         public Presentacion Presentacion { get; set; }
 
-        public ICollection<Detalle_Compra> Detalles_Compra { get; set; }
-        public ICollection<Detalle_Venta> Detalles_Venta { get; set; }
-        public ICollection<Alerta> Alertas { get; set; }
+        [JsonIgnore]
+        public ICollection<Detalle_Compra> Detalles_Compra { get; set; } = new List<Detalle_Compra>();
 
+        [JsonIgnore]
+        public ICollection<Detalle_Venta> Detalles_Venta { get; set; } = new List<Detalle_Venta>();
+
+        [JsonIgnore]
+        public ICollection<Alerta> Alertas { get; set; } = new List<Alerta>();
     }
+
 }

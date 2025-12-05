@@ -1,33 +1,24 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using APIFarmacia.Dto;
+using System.ComponentModel.DataAnnotations;
 
 namespace ApiFarmacia.Dto
 {
     public class CompraCreaDTO
     {
         [Required]
+        [StringLength(50)]
         public string NumeroFactura { get; set; }
 
         [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "ProveedorId debe ser mayor a cero.")]
         public int ProveedorId { get; set; }
 
         [Required]
-        public int UsuarioId { get; set; } // El empleado que recibe la carga
+        [Range(1, int.MaxValue, ErrorMessage = "UsuarioId debe ser mayor a cero.")]
+        public int UsuarioId { get; set; } // Empleado que registra la compra
 
         [Required]
+        [MinLength(1, ErrorMessage = "Debe haber al menos un detalle.")]
         public List<DetalleCompraCreaDTO> Detalles { get; set; } = new List<DetalleCompraCreaDTO>();
-    }
-
-    public class DetalleCompraCreaDTO
-    {
-        [Required]
-        public int MedicamentoId { get; set; }
-
-        [Required]
-        [Range(1, int.MaxValue)]
-        public int Cantidad { get; set; }
-
-        [Required]
-        [Range(0.01, double.MaxValue)]
-        public decimal CostoUnitario { get; set; } // Costo al que lo compramos
     }
 }

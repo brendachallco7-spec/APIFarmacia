@@ -1,0 +1,306 @@
+﻿/* ---------------------------------------------------
+    RESET GENERAL
+--------------------------------------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: #eef1f5;
+    min-height: 100vh;
+}
+
+    /* ===================================================
+    LOGIN (Solo para index.html y register.html)
+=================================================== */
+    body.login-page {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+.login-container {
+    background: #ffffff;
+    padding: 50px 40px;
+    border-radius: 16px;
+    width: 450px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+    animation: fadeIn 0.4s ease;
+}
+
+    .login-container h2 {
+        font-size: 32px;
+        margin-bottom: 25px;
+        color: #0d6efd;
+        font-weight: 700;
+        text-align: center;
+    }
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+    .form-group label {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 14px 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 18px;
+    }
+
+/* Botones generales */
+button {
+    width: 100%;
+    padding: 14px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    background: #0d6efd;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s ease-in-out;
+}
+
+    button:hover {
+        background: #084bb1;
+    }
+
+/* Mensajes de error */
+.error-msg {
+    color: red;
+    margin-top: 12px;
+    font-size: 16px;
+    text-align: center;
+}
+
+/* Animación */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===================================================
+    DASHBOARD (Header + Sidebar)
+=================================================== */
+
+/* HEADER SUPERIOR */
+.top-header {
+    background: #0d6efd;
+    color: white;
+    padding: 18px 25px;
+    text-align: left;
+    font-size: 26px;
+    font-weight: bold;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 65px; /* separación del header */
+    left: 0;
+    width: 240px;
+    height: calc(100vh - 65px);
+    background-color: #343a40;
+    padding-top: 15px;
+}
+
+    .sidebar ul {
+        list-style: none;
+    }
+
+        .sidebar ul li a {
+            display: block;
+            padding: 14px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+            transition: 0.2s;
+        }
+
+            .sidebar ul li a:hover,
+            .sidebar ul li a.active {
+                background-color: #495057;
+                border-left: 4px solid #0d6efd;
+            }
+
+        /* Cerrar sesión */
+        .sidebar ul li.logout a {
+            color: #ffb3b3;
+            font-weight: bold;
+        }
+
+            .sidebar ul li.logout a:hover {
+                background-color: #8b0000;
+                color: white;
+            }
+
+/* CONTENIDO PRINCIPAL */
+main {
+    margin-left: 250px; /* espacio del sidebar */
+    margin-top: 85px; /* espacio del header */
+    padding: 25px;
+    font-size: 22px;
+}
+
+/* ===================================================
+    MEDICAMENTOS (Tabla + Modal)
+=================================================== */
+
+.contenido {
+    padding: 20px;
+}
+
+.titulo-seccion {
+    margin-bottom: 20px;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+    .btn-primary:hover {
+        background: #0056d2;
+    }
+
+.btn-edit {
+    background: orange;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+}
+
+.btn-delete {
+    background: red;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+    .tabla th, .tabla td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .tabla th {
+        background: #007bff;
+        color: white;
+    }
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px;
+    width: 350px;
+    border-radius: 10px;
+}
+
+    .modal-content input {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 10px;
+    }
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn-secondary {
+    background: gray;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+/* ===================================================
+    RESPONSIVE
+=================================================== */
+
+/* Tablets */
+@media (max-width: 900px) {
+    .sidebar {
+        width: 180px;
+    }
+
+    main {
+        margin-left: 180px;
+    }
+}
+
+/* Móviles */
+@media (max-width: 600px) {
+    .top-header {
+        text-align: center;
+        font-size: 22px;
+    }
+
+    .sidebar {
+        position: relative;
+        top: 0;
+        width: 100%;
+        height: auto;
+    }
+
+    main {
+        margin-left: 0;
+        margin-top: 20px;
+        padding: 20px;
+    }
+}

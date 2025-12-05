@@ -1,5 +1,7 @@
 ﻿using ApiFarmacia.Dto;
+using APIFarmacia.Data;
 using APIFarmacia.Models;
+using APIFarmacia.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,37 +22,74 @@ namespace APIFarmacia.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await _context.Ventas
+            var ventas = await _context.Ventas
                 .Include(v => v.Usuario)
                 .Include(v => v.Cliente)
                 .Include(v => v.Metodo_Pago)
                 .OrderByDescending(v => v.Fecha_Venta)
-                .ToListAsync());
+                .AsNoTracking()
+                .ToListAsync();
+
+            return Ok(ventas);
         }
 
-        // GET: Una venta especifica con sus detalles
-        [HttpGet("{id}")]
+        // GET: Una venta específica con sus detalles
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
+            if (id <= 0)
+                return BadRequest(new { message = "Id inválido." });
+
             var venta = await _context.Ventas
                 .Include(v => v.Detalles)
                     .ThenInclude(d => d.Medicamento)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(v => v.Id == id);
 
-            if (venta == null) return NotFound();
+            if (venta == null)
+                return NotFound(new { message = "Venta no encontrada." });
+
             return Ok(venta);
         }
 
-        // POST: Registrar Venta (Disminuye Stock)
+        // POST: Registrar Venta (Disminuye Stock y genera alertas automáticas)
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] VentaCreaDTO dto)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            // Validaciones de IDs
+            if (dto.UsuarioId <= 0)
+                return BadRequest(new { message = "UsuarioId inválido." });
+
+            if (dto.MetodoPagoId <= 0)
+                return BadRequest(new { message = "MetodoPagoId inválido." });
+
+            if (dto.ClienteId.HasValue && dto.ClienteId.Value <= 0)
+                return BadRequest(new { message = "ClienteId inválido." });
+
+            if (dto.Detalles == null || !dto.Detalles.Any())
+                return BadRequest(new { message = "La venta debe tener al menos un detalle." });
+
+            var usuario = await _context.Personas.FindAsync(dto.UsuarioId);
+            if (usuario == null || !usuario.Activo)
+                return BadRequest(new { message = "El usuario vendedor no existe o está inactivo." });
+
+            if (dto.ClienteId.HasValue)
+            {
+                var cliente = await _context.Personas.FindAsync(dto.ClienteId.Value);
+                if (cliente == null || !cliente.Activo)
+                    return BadRequest(new { message = "El cliente no existe o está inactivo." });
+            }
+
+            var metodo = await _context.MetodosPago.FindAsync(dto.MetodoPagoId);
+            if (metodo == null)
+                return BadRequest(new { message = "El método de pago no existe." });
 
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                // 1. Crear Cabecera
                 var venta = new Venta
                 {
                     Usuario_Id = dto.UsuarioId,
@@ -65,20 +104,22 @@ namespace APIFarmacia.Controllers
 
                 decimal totalVenta = 0;
 
-                // 2. Procesar Detalles
                 foreach (var item in dto.Detalles)
                 {
+                    if (item.MedicamentoId <= 0 || item.Cantidad <= 0)
+                        throw new Exception("Los detalles deben tener un MedicamentoId y Cantidad válidos.");
+
                     var med = await _context.Medicamentos.FindAsync(item.MedicamentoId);
-                    if (med == null) throw new Exception($"Medicamento ID {item.MedicamentoId} no existe.");
+                    if (med == null)
+                        throw new Exception($"Medicamento ID {item.MedicamentoId} no existe.");
 
-                    // VALIDACIÓN STOCK
                     if (med.Stock_Actual < item.Cantidad)
-                    {
                         throw new Exception($"Stock insuficiente para {med.Nombre_Comercial}. Disponible: {med.Stock_Actual}");
-                    }
 
-                    // Calcular precios
                     decimal precioSnapshot = med.Precio_Lista;
+                    if (precioSnapshot <= 0)
+                        throw new Exception($"El medicamento {med.Nombre_Comercial} tiene un precio de lista inválido.");
+
                     decimal subtotal = precioSnapshot * item.Cantidad;
 
                     var detalle = new Detalle_Venta
@@ -95,11 +136,15 @@ namespace APIFarmacia.Controllers
                     // Disminuir Stock
                     med.Stock_Actual -= item.Cantidad;
 
+                    // ⚠️ Evaluar alertas automáticamente para este medicamento
+                    await AlertasService.EvaluarAlertasDeMedicamentoAsync(_context, med);
+
                     totalVenta += subtotal;
                 }
 
-                // 3. Cerrar Venta
                 venta.Total_Venta = totalVenta;
+
+                // Guardamos todo: venta, detalles, cambios en medicamentos y alertas
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();

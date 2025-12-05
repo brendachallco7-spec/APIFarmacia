@@ -1,4 +1,5 @@
-﻿using APIFarmacia.Models;
+﻿using APIFarmacia.Data;
+using APIFarmacia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

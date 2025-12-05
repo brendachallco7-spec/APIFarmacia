@@ -8,15 +8,17 @@ namespace APIFarmacia.Models
         public int Id { get; set; }
 
         public int Tipo_Alerta_Id { get; set; }
-        [ForeignKey("Tipo_Alerta_Id")]
+
+        [ForeignKey(nameof(Tipo_Alerta_Id))]
         public Tipo_Alerta Tipo_Alerta { get; set; }
 
         public int Medicamento_Id { get; set; }
-        [ForeignKey("Medicamento_Id")]
+
+        [ForeignKey(nameof(Medicamento_Id))]
         public Medicamento Medicamento { get; set; }
 
         public DateTime Fecha_Generacion { get; set; }
 
-        public bool Resuelto { get; set; } // En SQL es BIT, aquí bool
+        public bool Resuelto { get; set; }
     }
 }

@@ -1,7 +1,9 @@
-using APIFarmacia.Dto;     // Namespace correcto
-using APIFarmacia.Models;  // Namespace correcto
+using APIFarmacia.Data;
+using APIFarmacia.Dto;
+using APIFarmacia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
 
 namespace APIFarmacia.Controllers
 {
@@ -19,20 +21,37 @@ namespace APIFarmacia.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await _context.MetodosPago.ToListAsync());
+            var metodos = await _context.MetodosPago.AsNoTracking().ToListAsync();
+            return Ok(metodos);
         }
 
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] MetodoPagoCreaDTO dto)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            var metodo = new Metodo_Pago { Nombre = dto.Nombre };
+            if (!EsNombreValido(dto.Nombre))
+                return BadRequest(new { message = "El nombre del mÈtodo de pago solo puede contener letras y espacios." });
+
+            var existe = await _context.MetodosPago
+                .AnyAsync(m => m.Nombre.ToLower() == dto.Nombre.Trim().ToLower());
+
+            if (existe)
+                return BadRequest(new { message = "Ya existe un mÈtodo de pago con ese nombre." });
+
+            var metodo = new Metodo_Pago { Nombre = dto.Nombre.Trim() };
             _context.MetodosPago.Add(metodo);
             await _context.SaveChangesAsync();
-            return Ok(new { message = "Creado exitosamente" });
+
+            return Ok(new { message = "MÈtodo de pago creado exitosamente.", id = metodo.Id });
         }
 
-        // Agrega PUT y DELETE si los necesitas, siguiendo este patrÛn
+        private bool EsNombreValido(string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre)) return false;
+            var regex = new Regex(@"^[A-Za-z¡…Õ”⁄‹—·ÈÌÛ˙¸Ò ]+$");
+            return regex.IsMatch(nombre.Trim());
+        }
     }
 }

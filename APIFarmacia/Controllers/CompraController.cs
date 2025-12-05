@@ -1,5 +1,7 @@
 ﻿using ApiFarmacia.Dto;
+using APIFarmacia.Data;
 using APIFarmacia.Models;
+using APIFarmacia.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,26 +22,39 @@ namespace APIFarmacia.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await _context.Compras
+            var compras = await _context.Compras
                 .Include(c => c.Proveedor)
                 .Include(c => c.Usuario)
                 .OrderByDescending(c => c.Fecha_Compra)
-                .ToListAsync());
+                .AsNoTracking()
+                .ToListAsync();
+
+            return Ok(compras);
         }
 
-        // POST: Registrar Compra (Aumenta Stock)
+        // POST: Registrar Compra (Aumenta Stock y genera/cierra alertas automáticamente)
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] CompraCreaDTO dto)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            if (dto.Detalles == null || !dto.Detalles.Any())
+                return BadRequest(new { message = "La compra debe tener al menos un detalle." });
 
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                // 1. Crear Cabecera
+                var proveedor = await _context.Proveedores.FindAsync(dto.ProveedorId);
+                if (proveedor == null)
+                    return BadRequest(new { message = "El proveedor no existe." });
+
+                var usuario = await _context.Personas.FindAsync(dto.UsuarioId);
+                if (usuario == null || !usuario.Activo)
+                    return BadRequest(new { message = "El usuario responsable no existe o está inactivo." });
+
                 var compra = new Compra
                 {
-                    // CORREGIDO AQUÍ: Usamos el nombre que acabamos de poner en el Modelo
                     Numero_Factura = dto.NumeroFactura,
                     Proveedor_Id = dto.ProveedorId,
                     Usuario_Id = dto.UsuarioId,
@@ -52,14 +67,20 @@ namespace APIFarmacia.Controllers
 
                 decimal total = 0;
 
-                // 2. Procesar Detalles
                 foreach (var item in dto.Detalles)
                 {
-                    var med = await _context.Medicamentos.FindAsync(item.MedicamentoId);
-                    if (med == null) throw new Exception($"Medicamento ID {item.MedicamentoId} no existe.");
+                    if (item.MedicamentoId <= 0 || item.Cantidad <= 0 || item.CostoUnitario <= 0)
+                        throw new Exception("Los detalles de compra deben tener MedicamentoId, Cantidad y CostoUnitario válidos.");
 
-                    // LOGICA DE NEGOCIO: Aumentar Stock
+                    var med = await _context.Medicamentos.FindAsync(item.MedicamentoId);
+                    if (med == null)
+                        throw new Exception($"Medicamento ID {item.MedicamentoId} no existe.");
+
+                    // Aumentar Stock
                     med.Stock_Actual += item.Cantidad;
+
+                    // ⚠️ Evaluar alertas automáticamente para este medicamento
+                    await AlertasService.EvaluarAlertasDeMedicamentoAsync(_context, med);
 
                     decimal costoTotalItem = item.CostoUnitario * item.Cantidad;
 
@@ -75,8 +96,9 @@ namespace APIFarmacia.Controllers
                     total += costoTotalItem;
                 }
 
-                // 3. Cerrar Compra
                 compra.Total_Compra = total;
+
+                // Guardamos todo: compra, detalles, cambios en medicamentos y alertas
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();

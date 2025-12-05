@@ -9,12 +9,14 @@ namespace APIFarmacia.Models
         public int Id { get; set; }
 
         public int Venta_Id { get; set; }
-        [ForeignKey("Venta_Id")]
-        [JsonIgnore] // Importante para que no traiga toda la venta de nuevo
+
+        [ForeignKey(nameof(Venta_Id))]
+        [JsonIgnore]
         public Venta Venta { get; set; }
 
         public int Medicamento_Id { get; set; }
-        [ForeignKey("Medicamento_Id")]
+
+        [ForeignKey(nameof(Medicamento_Id))]
         public Medicamento Medicamento { get; set; }
 
         public int Cantidad { get; set; }

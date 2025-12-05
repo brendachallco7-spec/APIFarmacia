@@ -6,6 +6,5 @@ namespace ApiFarmacia.Dto
     {
         public int Id { get; set; }
         public string Nombre { get; set; }
-        public string PaisOrigen { get; set; }
     }
 }

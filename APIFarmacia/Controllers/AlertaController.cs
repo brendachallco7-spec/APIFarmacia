@@ -1,5 +1,8 @@
 ﻿using ApiFarmacia.Dto;
+using APIFarmacia.Data;
+using APIFarmacia.Dto;
 using APIFarmacia.Models;
+using APIFarmacia.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,40 +19,49 @@ namespace APIFarmacia.Controllers
             _context = context;
         }
 
-        // GET: Todas las alertas (Incluye nombres de medicamento y tipo)
+        // GET: Todas las alertas
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await _context.Alertas
+            var alertas = await _context.Alertas
                 .Include(a => a.Tipo_Alerta)
                 .Include(a => a.Medicamento)
                 .OrderByDescending(a => a.Fecha_Generacion)
-                .ToListAsync());
+                .ToListAsync();
+
+            return Ok(alertas);
         }
 
-        // GET: Solo alertas NO resueltas (Pendientes)
+        // GET: Solo alertas NO resueltas
         [HttpGet("pendientes")]
         public async Task<IActionResult> GetPendientes()
         {
-            return Ok(await _context.Alertas
+            var alertas = await _context.Alertas
                 .Include(a => a.Tipo_Alerta)
                 .Include(a => a.Medicamento)
-                .Where(a => a.Resuelto == false)
-                .ToListAsync());
+                .Where(a => !a.Resuelto)
+                .ToListAsync();
+
+            return Ok(alertas);
         }
 
         // POST: Crear Alerta
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] AlertaCreaDTO dto)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            // Validar que existan las foráneas
-            var existeMed = await _context.Medicamentos.AnyAsync(m => m.Id == dto.MedicamentoId);
-            if (!existeMed) return BadRequest("El medicamento no existe.");
+            if (dto.TipoAlertaId <= 0 || dto.MedicamentoId <= 0)
+                return BadRequest(new { message = "Ids de tipo alerta y medicamento deben ser mayores a cero." });
 
-            var existeTipo = await _context.Tipo_Alertas.AnyAsync(t => t.Id == dto.TipoAlertaId);
-            if (!existeTipo) return BadRequest("El tipo de alerta no existe.");
+            var medicamento = await _context.Medicamentos.FindAsync(dto.MedicamentoId);
+            if (medicamento == null)
+                return BadRequest(new { message = "El medicamento no existe." });
+
+            var tipo = await _context.Tipo_Alertas.FindAsync(dto.TipoAlertaId);
+            if (tipo == null)
+                return BadRequest(new { message = "El tipo de alerta no existe." });
 
             var alerta = new Alerta
             {
@@ -61,20 +73,42 @@ namespace APIFarmacia.Controllers
 
             _context.Alertas.Add(alerta);
             await _context.SaveChangesAsync();
+
             return Ok(new { message = "Alerta generada.", id = alerta.Id });
         }
 
-        // PUT: Resolver Alerta (Marcar como atendida)
-        [HttpPut("resolver/{id}")]
+        // PUT: Resolver Alerta
+        [HttpPut("resolver/{id:int}")]
         public async Task<IActionResult> Resolver(int id)
         {
+            if (id <= 0)
+                return BadRequest(new { message = "Id inválido." });
+
             var alerta = await _context.Alertas.FindAsync(id);
-            if (alerta == null) return NotFound();
+            if (alerta == null)
+                return NotFound(new { message = "Alerta no encontrada." });
+
+            if (alerta.Resuelto)
+                return BadRequest(new { message = "La alerta ya está resuelta." });
 
             alerta.Resuelto = true;
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Alerta marcada como resuelta." });
         }
+        [HttpPost("recalcular-todas")]
+        public async Task<IActionResult> RecalcularTodas()
+        {
+            var meds = await _context.Medicamentos.ToListAsync();
+
+            foreach (var med in meds)
+            {
+                await AlertasService.EvaluarAlertasDeMedicamentoAsync(_context, med);
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Alertas recalculadas para todos los medicamentos." });
+        }
+
     }
 }

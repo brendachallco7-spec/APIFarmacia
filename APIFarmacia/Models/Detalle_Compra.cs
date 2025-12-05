@@ -10,17 +10,16 @@ namespace APIFarmacia.Models
 
         public int Compra_Id { get; set; }
 
-        [ForeignKey("Compra_Id")]
-        [JsonIgnore] // <--- CRÍTICO: Evita bucle infinito Compra -> Detalle -> Compra
+        [ForeignKey(nameof(Compra_Id))]
+        [JsonIgnore]
         public Compra Compra { get; set; }
 
         public int Medicamento_Id { get; set; }
 
-        [ForeignKey("Medicamento_Id")]
+        [ForeignKey(nameof(Medicamento_Id))]
         public Medicamento Medicamento { get; set; }
 
         public int Cantidad { get; set; }
-
         public decimal Costo_Unitario { get; set; }
     }
 }

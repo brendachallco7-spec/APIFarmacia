@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Farmacia</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="login-page">
+
+    <div class="login-container">
+
+        <h2>Acceso al Sistema de Farmacia</h2>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="correo">Correo Electrónico</label>
+                <input type="email" id="correo" placeholder="usuario@correo.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="Ingrese su contraseña" required>
+            </div>
+
+            <button type="submit">Ingresar</button>
+
+        </form>
+
+        <p id="errorMessage" class="error-msg"></p>
+
+    </div>
+
+    <script src="js/login.js"></script>
+
+</body>
+</html>

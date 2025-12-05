@@ -16,9 +16,3 @@ namespace ApiFarmacia.Dto
         public string Presentacion { get; set; }
     }
 }
-namespace APIFarmacia.Dto
-{
-    public class MedicamentoDTO
-    {
-    }
-}

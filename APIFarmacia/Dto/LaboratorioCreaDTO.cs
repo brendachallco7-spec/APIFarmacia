@@ -6,9 +6,8 @@ namespace ApiFarmacia.Dto
     {
         [Required]
         [StringLength(100)]
+        [RegularExpression(@"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$",
+            ErrorMessage = "El nombre del laboratorio solo puede contener letras y espacios.")]
         public string Nombre { get; set; }
-
-        [StringLength(50)]
-        public string PaisOrigen { get; set; }
     }
 }

@@ -9,9 +9,7 @@ namespace APIFarmacia.Models
         public int Id { get; set; }
         public string Nombre { get; set; }
 
-        // --- ESTO ERA LO QUE FALTABA ---
-        // Relación inversa para que Entity Framework sepa que aqui van las ventas
-        [JsonIgnore] // Importante: Evita bucles infinitos al convertir a JSON
-        public ICollection<Venta> Ventas { get; set; }
+        [JsonIgnore]
+        public ICollection<Venta> Ventas { get; set; } = new List<Venta>();
     }
 }
